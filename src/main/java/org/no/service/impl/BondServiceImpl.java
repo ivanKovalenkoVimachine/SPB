@@ -14,4 +14,9 @@ public class BondServiceImpl implements BondService {
     public List<Bond> getAllBonds() {
         return BondRepository.getSomeBonds();
     }
+
+    @Override
+    public List<Bond> getBondById(String id) {
+        return BondRepository.getBondById(id);
+    }
 }

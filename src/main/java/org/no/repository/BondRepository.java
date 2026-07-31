@@ -2,10 +2,7 @@ package org.no.repository;
 
 import org.no.model.Bond;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 import java.util.random.RandomGenerator;
 
 public class BondRepository {
@@ -17,7 +14,20 @@ public class BondRepository {
     }
 
     public static List<Bond> getSomeBonds() {
-        final int bondsToGive = 10;
+        final int bondsToGive = 5;
+        return genListOfBonds(bondsToGive);
+    }
+
+    public static List<Bond> getBondById(String id) {
+        List<Bond> bonds = genListOfBonds(2);
+        return bonds.stream().filter(bond -> Objects.equals(bond.getBond(), id)).toList();
+    }
+
+    private static List<Bond> genListOfBonds(int bondsToGive) {
+        final int defaultBondsToGive = 10;
+        if (bondsToGive <= 0) {
+            bondsToGive = defaultBondsToGive;
+        }
         List<Bond> bonds = new ArrayList<>(bondsToGive);
 
         String[] bondsToChooseFrom = new String[]{"Government Bond", "Corporate Bond"};
