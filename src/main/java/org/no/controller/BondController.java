@@ -6,6 +6,8 @@ import org.no.utils.SimpleBondJsonParser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.SendTo;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,13 +20,14 @@ import java.util.logging.Logger;
 @RequestMapping("/bond")
 public class BondController {
 
-    private static final Logger LOGGER = Logger.getLogger(SimpleBondJsonParser.class.getName());
-
+    private static final Logger LOGGER = Logger.getLogger(BondController.class.getName());
     private final BondService bondService;
+    private final SimpMessagingTemplate simpMessagingTemplate;
 
     @Autowired
-    public BondController(BondService bondService) {
+    public BondController(BondService bondService, SimpMessagingTemplate simpMessagingTemplate) {
         this.bondService = bondService;
+        this.simpMessagingTemplate = simpMessagingTemplate;
     }
 
     @GetMapping("/all")
@@ -46,5 +49,12 @@ public class BondController {
             return List.of();
         }
         return bondService.getBondById(id);
+    }
+
+    @Scheduled(fixedRateString = "${spb.all_bonds.scheduler.fixedRate}")
+    public void publishAllBonds() {
+        List<Bond> bonds = bondService.getAllBonds();
+        String destination = "/topic/all_bonds";
+        simpMessagingTemplate.convertAndSend(destination, bonds);
     }
 }

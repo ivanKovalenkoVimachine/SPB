@@ -1,13 +1,27 @@
 const stompClient = new StompJs.Client({
-    brokerURL: 'ws://localhost:8080/bond-websocket'
+    brokerURL: 'ws://localhost:8080/bond-websocket',
 });
 
 stompClient.onConnect = (frame) => {
     setConnected(true);
-    console.log('Connected: ' + frame);
-    stompClient.subscribe('/topic/bonds', (bond) => {
-        showBond(JSON.parse(bond.body)); // TODO: parse an array of bonds
+
+    console.log("Connected", frame);
+
+    stompClient.subscribe("/topic/all_bonds", (message) => {
+        console.log("Received all bonds:", message.body);
+
+        const bonds = JSON.parse(message.body);
+        showAllBonds(bonds);
     });
+
+    stompClient.subscribe("/topic/bonds", (message) => {
+        console.log("Received bond:", message.body);
+
+        const bond = JSON.parse(message.body);
+        showBond(bond);
+    });
+
+    console.log("Subscriptions registered");
 };
 
 stompClient.onWebSocketError = (error) => {
@@ -51,6 +65,11 @@ function sendBond() {
 function showBond(message) {
     console.log(message)
     $("#bond-history").append("<tr><td>" + message + "</td></tr>");
+}
+
+function showAllBonds(message) {
+    console.log(message);
+    $("#bonds-all").append("<tr><td>" + message + "</td></tr>");
 }
 
 $(function () {
