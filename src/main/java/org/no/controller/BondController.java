@@ -2,16 +2,13 @@ package org.no.controller;
 
 import org.no.model.Bond;
 import org.no.service.BondService;
+import org.no.service.PublishAllBondsService;
 import org.no.utils.SimpleBondJsonParser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.SendTo;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.logging.Logger;
@@ -22,12 +19,12 @@ public class BondController {
 
     private static final Logger LOGGER = Logger.getLogger(BondController.class.getName());
     private final BondService bondService;
-    private final SimpMessagingTemplate simpMessagingTemplate;
+    private final PublishAllBondsService publishAllBondsService;
 
     @Autowired
-    public BondController(BondService bondService, SimpMessagingTemplate simpMessagingTemplate) {
+    public BondController(BondService bondService, SimpMessagingTemplate simpMessagingTemplate, PublishAllBondsService publishAllBondsService) {
         this.bondService = bondService;
-        this.simpMessagingTemplate = simpMessagingTemplate;
+        this.publishAllBondsService = publishAllBondsService;
     }
 
     @GetMapping("/all")
@@ -51,10 +48,11 @@ public class BondController {
         return bondService.getBondById(id);
     }
 
-    @Scheduled(fixedRateString = "${spb.all_bonds.scheduler.fixedRate}")
-    public void publishAllBonds() {
-        List<Bond> bonds = bondService.getAllBonds();
-        String destination = "/topic/all_bonds";
-        simpMessagingTemplate.convertAndSend(destination, bonds);
+    @PutMapping("/{fixedRate}")
+    public void publishAllBonds(@PathVariable Long fixedRate) {
+        this.publishAllBondsService.setFixedRate(0L);
+        Thread t = new Thread(publishAllBondsService, "publishAllBondsService");
+        this.publishAllBondsService.setFixedRate(fixedRate);
+        t.start();
     }
 }
