@@ -1,10 +1,14 @@
 package org.no.controller;
 
+import org.no.config.BondGenConfig;
 import org.no.model.Bond;
+import org.no.model.BondBuyBy;
+import org.no.repository.BondRepository;
 import org.no.service.BondService;
 import org.no.service.PublishAllBondsService;
 import org.no.utils.SimpleBondJsonParser;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.SendTo;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -25,6 +29,26 @@ public class BondController {
     public BondController(BondService bondService, SimpMessagingTemplate simpMessagingTemplate, PublishAllBondsService publishAllBondsService) {
         this.bondService = bondService;
         this.publishAllBondsService = publishAllBondsService;
+    }
+
+    @PutMapping("/buy-by-tir")
+    public ResponseEntity<String> buyByTIR() {
+        BondBuyBy bondBuyBy = BondBuyBy.TIR;
+        BondGenConfig bondGenConfig = new BondGenConfig();
+        bondGenConfig.setBondBuyBy(bondBuyBy);
+        BondRepository.setBondGenConfig(bondGenConfig);
+        LOGGER.info("BondBuyBy is set to: " + bondGenConfig.getBondBuyBy());
+        return ResponseEntity.ok(bondGenConfig.getBondBuyBy().toString());
+    }
+
+    @PutMapping("/buy-by-price")
+    public ResponseEntity<String> buyByPRICE() {
+        BondBuyBy bondBuyBy = BondBuyBy.PRICE;
+        BondGenConfig bondGenConfig = new BondGenConfig();
+        bondGenConfig.setBondBuyBy(bondBuyBy);
+        BondRepository.setBondGenConfig(bondGenConfig);
+        LOGGER.info("BondBuyBy is set to: " + bondGenConfig.getBondBuyBy());
+        return ResponseEntity.ok(bondGenConfig.getBondBuyBy().toString());
     }
 
     @GetMapping("/all")
