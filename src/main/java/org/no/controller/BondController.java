@@ -24,18 +24,19 @@ public class BondController {
     private static final Logger LOGGER = Logger.getLogger(BondController.class.getName());
     private final BondService bondService;
     private final PublishAllBondsService publishAllBondsService;
+    private BondGenConfig bondGenConfig;
 
     @Autowired
     public BondController(BondService bondService, SimpMessagingTemplate simpMessagingTemplate, PublishAllBondsService publishAllBondsService) {
         this.bondService = bondService;
         this.publishAllBondsService = publishAllBondsService;
+        this.bondGenConfig = new BondGenConfig();
     }
 
     @PutMapping("/buy-by-tir")
     public ResponseEntity<String> buyByTIR() {
         BondBuyBy bondBuyBy = BondBuyBy.TIR;
-        BondGenConfig bondGenConfig = new BondGenConfig();
-        bondGenConfig.setBondBuyBy(bondBuyBy);
+        this.bondGenConfig.setBondBuyBy(bondBuyBy);
         BondRepository.setBondGenConfig(bondGenConfig);
         LOGGER.info("BondBuyBy is set to: " + bondGenConfig.getBondBuyBy());
         return ResponseEntity.ok(bondGenConfig.getBondBuyBy().toString());
@@ -44,10 +45,29 @@ public class BondController {
     @PutMapping("/buy-by-price")
     public ResponseEntity<String> buyByPRICE() {
         BondBuyBy bondBuyBy = BondBuyBy.PRICE;
-        BondGenConfig bondGenConfig = new BondGenConfig();
-        bondGenConfig.setBondBuyBy(bondBuyBy);
+        this.bondGenConfig.setBondBuyBy(bondBuyBy);
         BondRepository.setBondGenConfig(bondGenConfig);
         LOGGER.info("BondBuyBy is set to: " + bondGenConfig.getBondBuyBy());
+        return ResponseEntity.ok(bondGenConfig.getBondBuyBy().toString());
+    }
+
+    @PutMapping("/buy-by-some")
+    public ResponseEntity<String> buyByNone() {
+        BondBuyBy bondBuyBy = BondBuyBy.SOME;
+        this.bondGenConfig.setBondBuyBy(bondBuyBy);
+        BondRepository.setBondGenConfig(bondGenConfig);
+        LOGGER.info("BondBuyBy is set to: " + bondGenConfig.getBondBuyBy());
+        return ResponseEntity.ok(bondGenConfig.getBondBuyBy().toString());
+    }
+
+    @PutMapping("/buy-by-percentage/{min}/{max}")
+    public ResponseEntity<String> buyByPercentageMinMax(@PathVariable int min, @PathVariable int max) {
+        if (min < BondGenConfig.SPREAD_MIN || max < BondGenConfig.SPREAD_MIN) {
+            throw new IllegalArgumentException("Invalid percentage!!!");
+        }
+        this.bondGenConfig.setSpread_per_cent(new int[]{min, max});
+        BondRepository.setBondGenConfig(bondGenConfig);
+        LOGGER.info(String.format("BondBuyBy percentage min=%d, max=%d", min, max));
         return ResponseEntity.ok(bondGenConfig.getBondBuyBy().toString());
     }
 
